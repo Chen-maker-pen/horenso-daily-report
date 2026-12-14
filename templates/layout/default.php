@@ -31,6 +31,9 @@ $appName = __('Ho-Ren-So Daily Report');
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><?= $this->Html->link(__('Home'), '/', ['class' => 'nav-link']) ?></li>
+                        <li class="nav-item">
+                            <?= $this->Html->link(__('Daily reports'), ['controller' => 'DailyReports', 'action' => 'index'], ['class' => 'nav-link']) ?>
+                        </li>
                         <?php if ($me->isAdmin()) : ?>
                             <li class="nav-item">
                                 <?= $this->Html->link(__('Users'), ['controller' => 'Users', 'action' => 'index'], ['class' => 'nav-link']) ?>

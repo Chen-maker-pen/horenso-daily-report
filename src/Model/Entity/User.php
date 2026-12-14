@@ -32,6 +32,7 @@ use RuntimeException;
  *
  * @property \App\Model\Entity\User|null $mentor
  * @property array<\App\Model\Entity\User> $interns
+ * @property array<\App\Model\Entity\DailyReport> $daily_reports
  */
 class User extends Entity implements AuthenticationIdentity, AuthorizationIdentity
 {
