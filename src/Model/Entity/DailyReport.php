@@ -36,6 +36,7 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\User $user
  * @property \App\Model\Entity\User|null $reviewer
+ * @property array<\App\Model\Entity\Comment> $comments
  */
 class DailyReport extends Entity
 {
@@ -106,7 +107,8 @@ class DailyReport extends Entity
     }
 
     /**
-     * Move the report to "submitted" and stamp the time.
+     * Move the report to "submitted" and stamp the time. A resubmitted
+     * report waits for a fresh review, so the old review is cleared.
      *
      * @return void
      */
@@ -114,6 +116,8 @@ class DailyReport extends Entity
     {
         $this->status = self::STATUS_SUBMITTED;
         $this->submitted_at = DateTime::now();
+        $this->reviewed_by = null;
+        $this->reviewed_at = null;
     }
 
     /**

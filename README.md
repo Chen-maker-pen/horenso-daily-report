@@ -56,6 +56,13 @@ Schema lives in `config/Migrations/`, demo data in `config/Seeds/`.
 - The author can edit until the report is reviewed, and can delete only drafts.
 - List filters: date range, status, intern, keyword, open consults only; sortable and paginated.
 
+## Mentor review and comments
+
+- The intern's own mentor can **Approve** a submitted report or **Send back for revision** (a comment explaining why is required).
+- The mentor can mark a 相談 consult as **resolved**.
+- Author, own mentor and admins can comment once the report is submitted. Authors can delete their own comment within 15 minutes.
+- The review logic lives in `src/Service/ReportReviewService.php`: status change and comment are saved in one database transaction, and the service is injected into the controller by CakePHP's DI container.
+
 ## Getting started
 
 ```bash
@@ -117,7 +124,7 @@ vendor/bin/phpstan     # static analysis
 - [x] 2. Project setup: CakePHP 5 app, migrations, seed data
 - [x] 3. Authentication and role-based authorization
 - [x] 4. Daily reports CRUD with validation, search and pagination
-- [ ] 5. Mentor review and comments
+- [x] 5. Mentor review and comments
 - [ ] 6. Dashboard
 - [ ] 7. English / Japanese i18n
 - [ ] 8. Tests, CI, architecture diagram and AI usage notes
