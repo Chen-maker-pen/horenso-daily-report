@@ -3,9 +3,7 @@ name: CI
 on:
   push:
     branches:
-      - '5.x'
-      - '5.next'
-      - '6.x'
+      - main
   pull_request:
     branches:
       - '*'
@@ -16,6 +14,7 @@ permissions:
 
 jobs:
   testsuite:
+    name: Tests (SQLite, PHP ${{ matrix.php-version }}, ${{ matrix.dependencies }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -23,8 +22,6 @@ jobs:
         include:
           - php-version: '8.2'
             dependencies: 'lowest'
-          - php-version: '8.5'
-            dependencies: 'highest'
           - php-version: '8.5'
             dependencies: 'highest'
 
@@ -52,6 +49,61 @@ jobs:
       run: vendor/bin/phpunit
       env:
         DATABASE_TEST_URL: sqlite://./testdb.sqlite
+
+  mysql:
+    name: Tests + migrations (MySQL 8)
+    runs-on: ubuntu-24.04
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: horenso
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      # Throwaway credentials for the CI service container only.
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/horenso?encoding=utf8mb4
+      DATABASE_TEST_URL: mysql://root:root@127.0.0.1:3306/test_horenso?encoding=utf8mb4
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: mbstring, intl, pdo_mysql
+        ini-values: zend.assertions=1
+        coverage: none
+
+    - name: Create test database
+      run: mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS test_horenso CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+
+    - name: Composer install
+      uses: ramsey/composer-install@v4
+
+    - name: Composer post install
+      run: composer run-script post-install-cmd --no-interaction
+
+    - name: Run migrations and seed demo data
+      run: |
+        bin/cake migrations migrate --no-lock
+        bin/cake seeds run --yes
+        bin/cake migrations status
+
+    - name: Check migrations can roll back
+      run: bin/cake migrations rollback --target 0 --no-lock
+
+    - name: Run PHPUnit
+      run: vendor/bin/phpunit
 
   coding-standard:
     name: Coding Standard & Static Analysis
