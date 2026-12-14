@@ -1,5 +1,7 @@
 # Ho-Ren-So Daily Report System (報連相 日報システム)
 
+[![CI](https://github.com/Chen-maker-pen/horenso-daily-report/actions/workflows/ci.yml/badge.svg)](https://github.com/Chen-maker-pen/horenso-daily-report/actions/workflows/ci.yml)
+
 A CakePHP 5 web app where interns and developers post a daily **Ho-Ren-So** entry
 and mentors review it and comment.
 
@@ -12,21 +14,138 @@ and mentors review it and comment.
 Roles: **Admin** (manages users), **Mentor** (reviews their interns' reports),
 **Intern** (writes reports). UI in English and Japanese.
 
-> Status: work in progress, built step by step. See the roadmap below.
+> A portfolio project built step by step in 8 pull requests. See the roadmap at the end.
 
 ## Tech stack
 
 - PHP 8.2+ / CakePHP 5.4
 - MySQL 8 (SQLite works for quick local runs and tests)
 - CakePHP Migrations for schema and seed data
-- PHPUnit, PHPCS (CakePHP coding standard), PHPStan
+- PHPUnit, PHPCS (CakePHP coding standard), PHPStan level 8
+- GitHub Actions CI (SQLite + MySQL 8)
+- Bootstrap 5 for the UI
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B([Browser]) --> MW
+
+    subgraph MW[Middleware stack]
+        direction TB
+        M1[Routing / Body parser / CSRF] --> M2[Authentication<br/>who are you?]
+        M2 --> M3[LocaleMiddleware<br/>EN or JA]
+        M3 --> M4[Authorization<br/>policy check required]
+    end
+
+    MW --> C[Controllers<br/>thin: request in, view out]
+    C -->|authorize| P[Policies<br/>src/Policy]
+    C -->|business actions| S[Services<br/>ReportReviewService<br/>DashboardService]
+    C -->|simple CRUD| T
+    S --> T[Tables<br/>validation, rules, finders]
+    T --> E[Entities<br/>field access, state helpers]
+    T --> DB[(MySQL 8 / SQLite)]
+    C --> V["Templates + Bootstrap 5<br/>all text via __()"]
+    V --> B
+```
+
+| Layer | Folder | Responsibility |
+| --- | --- | --- |
+| Middleware | `src/Application.php`, `src/Middleware` | Login check, language choice, forces every action to be authorized |
+| Controllers | `src/Controller` | Read the request, call `authorize()`, call a table or a service, pick the view |
+| Policies | `src/Policy` | One class per resource answers "may this user do this?" |
+| Services | `src/Service` | Business actions that span tables or need a transaction; injected by the DI container |
+| Tables / Entities | `src/Model` | Validation, application rules, associations, custom finders, mass-assignment protection |
+| Templates | `templates` | Display only; all text through `__()` |
+
+### Request flow: a mentor approves a report
+
+```mermaid
+sequenceDiagram
+    actor Mentor
+    participant MW as Middleware
+    participant C as DailyReportsController::review
+    participant P as DailyReportPolicy
+    participant S as ReportReviewService
+    participant DB as Database
+
+    Mentor->>MW: POST /daily-reports/review/12 (CSRF token)
+    MW->>MW: Session login OK, locale = ja
+    MW->>C: request + identity
+    C->>DB: get report 12
+    C->>P: canReview(mentor, report)?
+    P-->>C: yes (own intern, status submitted)
+    C->>S: approve(report, mentor, comment)
+    S->>DB: BEGIN
+    S->>DB: UPDATE status = reviewed, reviewed_by, reviewed_at
+    opt mentor wrote a comment
+        S->>DB: INSERT comment
+    end
+    S->>DB: COMMIT
+    S-->>C: true
+    C-->>Mentor: redirect + flash message
+```
+
+### Report status flow
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft: intern saves draft
+    [*] --> submitted: intern submits
+    draft --> submitted: Submit to mentor
+    submitted --> reviewed: mentor approves
+    submitted --> needs_revision: mentor sends back (comment required)
+    needs_revision --> submitted: intern edits and resubmits
+    reviewed --> [*]
+```
+
+- Only `draft` reports can be deleted, and only by their author.
+- A `reviewed` report is locked: nobody can edit it.
+- A 相談 consult has its own flag: the mentor marks it resolved separately from the review.
 
 ## Database
 
-```
-users 1 ──< daily_reports 1 ──< comments
-  │  └─ mentor_id → users (an intern's mentor)
-  └──────────────< comments (author)
+```mermaid
+erDiagram
+    users ||--o{ users : "mentors (mentor_id)"
+    users ||--o{ daily_reports : writes
+    users ||--o{ daily_reports : "reviews (reviewed_by)"
+    users ||--o{ comments : writes
+    daily_reports ||--o{ comments : has
+
+    users {
+        int id PK
+        string name
+        string email UK
+        string password "bcrypt hash"
+        string role "admin / mentor / intern"
+        int mentor_id FK "nullable"
+        string locale "en / ja"
+        bool active
+    }
+    daily_reports {
+        int id PK
+        int user_id FK
+        date report_date "UNIQUE with user_id"
+        text report_body "報告"
+        text update_body "連絡"
+        text consult_body "相談"
+        string consult_priority "low / normal / urgent"
+        bool consult_resolved
+        decimal work_hours "0-24"
+        int condition_score "1-5"
+        text tomorrow_plan
+        string status
+        datetime submitted_at
+        int reviewed_by FK
+        datetime reviewed_at
+    }
+    comments {
+        int id PK
+        int daily_report_id FK
+        int user_id FK
+        text body
+    }
 ```
 
 | Table | Purpose |
@@ -137,13 +256,76 @@ All demo accounts use the password `password123` (demo data only).
 | yamada@example.com | Intern | Suzuki |
 | lin@example.com | Intern | Suzuki |
 
-## Quality checks
+## Testing and quality checks
 
 ```bash
-vendor/bin/phpunit     # tests
+vendor/bin/phpunit     # 110 tests
 vendor/bin/phpcs       # CakePHP coding standard
-vendor/bin/phpstan     # static analysis
+vendor/bin/phpstan     # static analysis, level 8
 ```
+
+Tests use SQLite by default. To run them on MySQL, create an empty database
+and point `DATABASE_TEST_URL` at it:
+
+```bash
+export DATABASE_TEST_URL="mysql://user:pass@127.0.0.1/test_horenso?encoding=utf8mb4"
+vendor/bin/phpunit
+```
+
+| Test folder | What it covers |
+| --- | --- |
+| `tests/TestCase/Model` | Validation, application rules, custom finders |
+| `tests/TestCase/Policy` | Every permission rule, for every role, as plain unit tests |
+| `tests/TestCase/Service` | Review workflow (status + comment together) and dashboard numbers with a fixed "today" |
+| `tests/TestCase/Controller` | Full HTTP requests: login, CRUD, review, 403 and redirect cases |
+| `tests/TestCase/Middleware` | Language selection order |
+| `tests/TestCase/I18n` | Every message has a Japanese translation with the same placeholders |
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and on `main`:
+
+| Job | What it does |
+| --- | --- |
+| Tests (SQLite) | PHPUnit on PHP 8.2 with the lowest dependency versions and PHP 8.5 with the highest |
+| Tests + migrations (MySQL 8) | Runs all migrations and seeds on a real MySQL 8 server, rolls everything back to check the migrations are reversible, then runs PHPUnit on MySQL |
+| Coding Standard & Static Analysis | PHPCS and PHPStan level 8 |
+
+The team rules are written down in [docs/coding-standards.md](docs/coding-standards.md).
+
+## AI usage
+
+I built this project with an AI coding assistant (Claude), and I want to be
+clear about how, because responsible use matters more than speed.
+
+**How I used it**
+
+- Planning: discussing features, roles and the database design before writing code.
+- Pair programming: the assistant drafted code for each step; I read it, asked
+  why it was written that way, and ran it before merging. Each step is a
+  separate pull request so it can be reviewed on its own.
+- Explaining concepts I had not used before (authorization policies, DI
+  container, transactions, i18n), so that I can explain them myself.
+- Drafting the Japanese translations.
+
+**How I checked the output**
+
+- Nothing was merged without passing the tests, PHPCS and PHPStan level 8 in CI.
+- I ran every feature by hand in the browser with the demo accounts.
+- Permission rules have their own tests for every role, including the
+  "not allowed" cases, because a wrong permission is easy to miss by reading.
+- When the assistant made mistakes (for example a validation rule that did not
+  run when a field was missing, and an identity that lost its authorization
+  service), the failing tests caught them and the fix is in the git history.
+
+**Limits I am aware of**
+
+- The Japanese translations were drafted by AI and have **not** been checked
+  by a native speaker yet. For a real client project they would need review.
+- Demo data and accounts are fictional. No real client or personal data was
+  given to the AI tool.
+- I am responsible for this code: if I cannot explain a line, it should not
+  be in the project.
 
 ## Roadmap
 
@@ -154,4 +336,4 @@ vendor/bin/phpstan     # static analysis
 - [x] 5. Mentor review and comments
 - [x] 6. Dashboard
 - [x] 7. English / Japanese i18n
-- [ ] 8. Tests, CI, architecture diagram and AI usage notes
+- [x] 8. Tests, CI, architecture diagram and AI usage notes
