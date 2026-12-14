@@ -256,6 +256,38 @@ All demo accounts use the password `password123` (demo data only).
 | yamada@example.com | Intern | Suzuki |
 | lin@example.com | Intern | Suzuki |
 
+## Online demo (Render, free plan)
+
+The app runs as a Docker container on [Render](https://render.com)'s free plan.
+
+| File | Purpose |
+| --- | --- |
+| `Dockerfile` | Ubuntu 24.04 + PHP 8.3 + Apache; installs Composer packages without dev tools |
+| `docker/apache.conf` | Serves `webroot/`, listens on Render's `PORT`, passes settings to PHP |
+| `docker/start.sh` | Runs migrations, seeds demo data on the first start, then starts Apache |
+| `render.yaml` | Render Blueprint: free web service, generated `SECURITY_SALT`, `DEBUG=false` |
+
+Design choices for a free demo:
+
+- **SQLite instead of MySQL.** Render's free plan has no MySQL and no persistent
+  disk, so each start creates a fresh SQLite database with the demo data. That
+  is a feature for a demo: whatever visitors change is gone after the next
+  restart. CI still tests every change on MySQL 8, so the real deployment
+  target stays MySQL.
+- **Production settings:** debug off, a random security salt, and
+  `HostHeaderMiddleware` checks the host against Render's public URL.
+- **Cold start:** a free service sleeps after 15 minutes without visitors, so
+  the first request can take about a minute.
+
+Deploy your own copy: in Render choose **New → Blueprint**, pick this
+repository, and confirm. Run it locally with Docker:
+
+```bash
+docker build -t horenso-demo .
+docker run --rm -p 8080:8080 -e SECURITY_SALT=$(openssl rand -hex 32) horenso-demo
+# open http://localhost:8080
+```
+
 ## Testing and quality checks
 
 ```bash

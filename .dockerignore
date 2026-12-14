@@ -1,0 +1,10 @@
+.git
+.github
+vendor
+tmp/*
+logs/*
+config/app_local.php
+config/.env
+tests
+docs
+*.sqlite

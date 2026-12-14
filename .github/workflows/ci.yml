@@ -105,6 +105,26 @@ jobs:
     - name: Run PHPUnit
       run: vendor/bin/phpunit
 
+  docker:
+    name: Demo Docker image
+    runs-on: ubuntu-24.04
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Build image
+      run: docker build -t horenso-demo .
+
+    - name: Start container and check the login page
+      run: |
+        docker run -d --name demo -p 8080:8080 -e SECURITY_SALT=ci-only-not-a-secret-0123456789abcdef horenso-demo
+        for i in $(seq 30); do
+          curl -fs -o /dev/null http://localhost:8080/users/login && break
+          sleep 2
+        done
+        curl -fs http://localhost:8080/users/login | grep -q 'name="email"'
+        docker logs demo
+
   coding-standard:
     name: Coding Standard & Static Analysis
     runs-on: ubuntu-24.04
