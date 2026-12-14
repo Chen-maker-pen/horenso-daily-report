@@ -16,6 +16,8 @@ Roles: **Admin** (manages users), **Mentor** (reviews their interns' reports),
 
 > A portfolio project built step by step in 8 pull requests. See the roadmap at the end.
 
+**Live demo:** https://horenso-daily-report.onrender.com (free plan: the first visit can take about a minute while the server wakes up). Log in with any demo account below, password `password123`.
+
 ## Tech stack
 
 - PHP 8.2+ / CakePHP 5.4
