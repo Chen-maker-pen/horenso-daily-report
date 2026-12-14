@@ -199,4 +199,69 @@ class DailyReportsTable extends Table
 
         return $query;
     }
+
+    /**
+     * Reports that wait for a mentor's review, oldest first.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport> $query Query.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport>
+     */
+    public function findWaitingReview(SelectQuery $query): SelectQuery
+    {
+        return $query
+            ->where(['DailyReports.status' => DailyReport::STATUS_SUBMITTED])
+            ->orderBy(['DailyReports.submitted_at' => 'ASC', 'DailyReports.id' => 'ASC']);
+    }
+
+    /**
+     * Unresolved consults (相談) on submitted or reviewed reports,
+     * urgent first, then oldest first.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport> $query Query.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport>
+     */
+    public function findOpenConsults(SelectQuery $query): SelectQuery
+    {
+        $urgentFirst = $query->expr()->case()
+            ->when(['DailyReports.consult_priority' => DailyReport::PRIORITY_URGENT])->then(0)
+            ->when(['DailyReports.consult_priority' => DailyReport::PRIORITY_NORMAL])->then(1)
+            ->else(2);
+
+        return $query
+            ->where([
+                'DailyReports.consult_body IS NOT' => null,
+                'DailyReports.consult_resolved' => false,
+                'DailyReports.status !=' => DailyReport::STATUS_DRAFT,
+            ])
+            ->orderBy([$urgentFirst, 'DailyReports.report_date' => 'ASC']);
+    }
+
+    /**
+     * Reports written by the interns of one mentor.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport> $query Query.
+     * @param int $mentorId Mentor's user id.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport>
+     */
+    public function findForMentor(SelectQuery $query, int $mentorId): SelectQuery
+    {
+        return $query
+            ->innerJoinWith('Users', fn(SelectQuery $q) => $q->where(['Users.mentor_id' => $mentorId]));
+    }
+
+    /**
+     * Reports for a date range (inclusive).
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport> $query Query.
+     * @param \Cake\I18n\Date $from First day.
+     * @param \Cake\I18n\Date $to Last day.
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\DailyReport>
+     */
+    public function findBetween(SelectQuery $query, Date $from, Date $to): SelectQuery
+    {
+        return $query->where([
+            'DailyReports.report_date >=' => $from,
+            'DailyReports.report_date <=' => $to,
+        ]);
+    }
 }
