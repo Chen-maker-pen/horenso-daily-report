@@ -14,6 +14,7 @@ use Cake\Validation\Validator;
  *
  * @property \Cake\ORM\Association\BelongsTo<\App\Model\Table\UsersTable> $Mentors
  * @property \Cake\ORM\Association\HasMany<\App\Model\Table\UsersTable> $Interns
+ * @property \Cake\ORM\Association\HasMany<\App\Model\Table\DailyReportsTable> $DailyReports
  * @method \App\Model\Entity\User newEmptyEntity()
  * @method \App\Model\Entity\User newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
  * @method \App\Model\Entity\User get(mixed $primaryKey, array<string, mixed>|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
@@ -50,8 +51,9 @@ class UsersTable extends Table
             'foreignKey' => 'mentor_id',
             'className' => 'Users',
         ]);
-        // DailyReports and Comments associations are added in Steps 4 and 5,
-        // together with their Table classes.
+        $this->hasMany('DailyReports', [
+            'foreignKey' => 'user_id',
+        ]);
     }
 
     /**

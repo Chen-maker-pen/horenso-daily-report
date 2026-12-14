@@ -49,6 +49,13 @@ Schema lives in `config/Migrations/`, demo data in `config/Seeds/`.
 | See user list | Everyone | Own interns | No |
 | View a profile | Everyone | Own interns + self | Self |
 
+## Daily reports
+
+- An intern writes one report per day: 報告 report (required), 連絡 update, 相談 consult (needs a priority), hours, condition 1 to 5, plan for tomorrow.
+- **Save draft** keeps it private; **Submit to mentor** sends it. Drafts are visible only to their author.
+- The author can edit until the report is reviewed, and can delete only drafts.
+- List filters: date range, status, intern, keyword, open consults only; sortable and paginated.
+
 ## Getting started
 
 ```bash
@@ -109,7 +116,7 @@ vendor/bin/phpstan     # static analysis
 - [x] 1. Plan: features, roles, database design
 - [x] 2. Project setup: CakePHP 5 app, migrations, seed data
 - [x] 3. Authentication and role-based authorization
-- [ ] 4. Daily reports CRUD with validation, search and pagination
+- [x] 4. Daily reports CRUD with validation, search and pagination
 - [ ] 5. Mentor review and comments
 - [ ] 6. Dashboard
 - [ ] 7. English / Japanese i18n
