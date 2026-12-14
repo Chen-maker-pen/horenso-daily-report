@@ -11,6 +11,6 @@ $this->assign('title', __('Home'));
 <div class="p-4 bg-white rounded shadow-sm">
     <h1 class="h3"><?= __('Welcome, {0}', h($me->name)) ?></h1>
     <p class="text-muted mb-0">
-        <?= __('You are logged in as {0}. Daily reports and the dashboard are coming in the next steps.', h(__(ucfirst($me->role)))) ?>
+        <?= __('You are logged in as {0}.', h($me->roleLabel())) ?>
     </p>
 </div>

@@ -19,7 +19,7 @@ $this->assign('title', $user->name);
             <dt class="col-sm-3"><?= __('Email') ?></dt>
             <dd class="col-sm-9"><?= h($user->email) ?></dd>
             <dt class="col-sm-3"><?= __('Role') ?></dt>
-            <dd class="col-sm-9"><?= h(__(ucfirst($user->role))) ?></dd>
+            <dd class="col-sm-9"><?= h($user->roleLabel()) ?></dd>
             <?php if ($user->isIntern()) : ?>
                 <dt class="col-sm-3"><?= __('Mentor') ?></dt>
                 <dd class="col-sm-9"><?= $user->mentor ? h($user->mentor->name) : __('Not assigned') ?></dd>

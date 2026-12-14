@@ -7,9 +7,10 @@
 /** @var \App\Model\Entity\User|null $me */
 $me = $this->request->getAttribute('identity')?->getOriginalData();
 $appName = __('Ho-Ren-So Daily Report');
+$language = (string)$this->request->getAttribute('language', 'en');
 ?>
 <!DOCTYPE html>
-<html lang="<?= h($me->locale ?? 'en') ?>">
+<html lang="<?= h($language) ?>">
 <head>
     <?= $this->Html->charset() ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,10 +23,10 @@ $appName = __('Ho-Ren-So Daily Report');
 <body class="bg-light">
     <nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
         <div class="container">
-            <?= $this->Html->link('報連相 ' . $appName, '/', ['class' => 'navbar-brand']) ?>
+            <?= $this->Html->link(($language === 'ja' ? '' : '報連相 ') . $appName, '/', ['class' => 'navbar-brand']) ?>
             <?php if ($me) : ?>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    aria-controls="mainNav" aria-expanded="false" aria-label="<?= __('Toggle navigation') ?>">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
@@ -46,7 +47,7 @@ $appName = __('Ho-Ren-So Daily Report');
                     </ul>
                     <span class="navbar-text me-3">
                         <?= h($me->name) ?>
-                        <span class="badge bg-secondary"><?= h(__(ucfirst($me->role))) ?></span>
+                        <span class="badge bg-secondary"><?= h($me->roleLabel()) ?></span>
                     </span>
                     <?= $this->Form->postLink(
                         __('Logout'),
@@ -55,6 +56,13 @@ $appName = __('Ho-Ren-So Daily Report');
                     ) ?>
                 </div>
             <?php endif; ?>
+            <div class="btn-group btn-group-sm ms-md-3" role="group" aria-label="<?= __('Language') ?>">
+                <?php foreach (['en' => 'EN', 'ja' => '日本語'] as $code => $label) : ?>
+                    <?= $this->Form->postLink($label, ['controller' => 'Language', 'action' => 'change', $code], [
+                        'class' => 'btn ' . ($language === $code ? 'btn-light' : 'btn-outline-light'),
+                    ]) ?>
+                <?php endforeach; ?>
+            </div>
         </div>
     </nav>
     <main class="container">

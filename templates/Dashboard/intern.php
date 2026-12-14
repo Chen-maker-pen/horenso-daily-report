@@ -31,7 +31,7 @@ $this->assign('title', __('Dashboard'));
         <?php if ($todayReport === null) : ?>
             <?= $this->Html->link(__('Write today\'s report'), ['controller' => 'DailyReports', 'action' => 'add'], ['class' => 'btn btn-primary']) ?>
         <?php else : ?>
-            <?= $this->Html->link(__('Open'), ['controller' => 'DailyReports', 'action' => 'view', $todayReport->id], ['class' => 'btn btn-outline-primary']) ?>
+            <?= $this->Html->link(__('Open report'), ['controller' => 'DailyReports', 'action' => 'view', $todayReport->id], ['class' => 'btn btn-outline-primary']) ?>
         <?php endif; ?>
     </div>
 </div>

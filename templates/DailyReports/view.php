@@ -60,7 +60,7 @@ $priorityColor = ['low' => 'secondary', 'normal' => 'info', 'urgent' => 'danger'
             <strong>相談 <?= __('Consult') ?></strong>
             <span>
                 <?php if ($report->consult_priority) : ?>
-                    <span class="badge bg-<?= $priorityColor[$report->consult_priority] ?? 'secondary' ?>"><?= h(__(ucfirst($report->consult_priority))) ?></span>
+                    <span class="badge bg-<?= $priorityColor[$report->consult_priority] ?? 'secondary' ?>"><?= h($report->priorityLabel()) ?></span>
                 <?php endif; ?>
                 <span class="badge bg-<?= $report->consult_resolved ? 'success' : 'light text-dark' ?>">
                     <?= $report->consult_resolved ? __('Resolved') : __('Open') ?>
@@ -123,7 +123,7 @@ $priorityColor = ['low' => 'secondary', 'normal' => 'info', 'urgent' => 'danger'
             <div class="d-flex justify-content-between small text-muted mb-1">
                 <span>
                     <strong><?= h($comment->user->name) ?></strong>
-                    <span class="badge bg-light text-dark"><?= h(__(ucfirst($comment->user->role))) ?></span>
+                    <span class="badge bg-light text-dark"><?= h($comment->user->roleLabel()) ?></span>
                 </span>
                 <span>
                     <?= h($comment->created->i18nFormat('yyyy-MM-dd HH:mm')) ?>

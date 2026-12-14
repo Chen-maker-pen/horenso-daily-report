@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Entity\DailyReport;
 use App\Service\DashboardService;
 
 /**
@@ -24,12 +25,7 @@ class DashboardController extends AppController
         /** @var \App\Model\Entity\User $me */
         $me = $this->Authentication->getIdentity()?->getOriginalData();
 
-        $this->set('statuses', [
-            'draft' => __('Draft'),
-            'submitted' => __('Submitted'),
-            'needs_revision' => __('Needs revision'),
-            'reviewed' => __('Reviewed'),
-        ]);
+        $this->set('statuses', DailyReport::statusLabels());
 
         if ($me->isAdmin()) {
             $this->set($dashboard->forAdmin());

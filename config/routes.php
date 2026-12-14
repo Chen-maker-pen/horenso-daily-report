@@ -57,6 +57,9 @@ return function (RouteBuilder $routes): void {
          */
         // The home page is the role-based dashboard.
         $builder->connect('/', ['controller' => 'Dashboard', 'action' => 'index']);
+        $builder->connect('/language/{language}', ['controller' => 'Language', 'action' => 'change'])
+            ->setPass(['language'])
+            ->setPatterns(['language' => '[a-z]{2}']);
 
         /*
          * ...and connect the rest of 'Pages' controller's URLs.

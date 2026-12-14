@@ -54,7 +54,7 @@ class DailyReportsController extends AppController
         }
 
         $this->set(compact('reports', 'filters', 'interns'));
-        $this->set('statuses', $this->statusLabels());
+        $this->set('statuses', DailyReport::statusLabels());
     }
 
     /**
@@ -68,7 +68,7 @@ class DailyReportsController extends AppController
 
         $newComment = $this->fetchTable('Comments')->newEmptyEntity();
         $this->set(compact('report', 'newComment'));
-        $this->set('statuses', $this->statusLabels());
+        $this->set('statuses', DailyReport::statusLabels());
     }
 
     /**
@@ -106,7 +106,7 @@ class DailyReportsController extends AppController
         }
 
         $this->set(compact('report'));
-        $this->set('priorities', $this->priorityLabels());
+        $this->set('priorities', DailyReport::priorityLabels());
 
         return null;
     }
@@ -135,7 +135,7 @@ class DailyReportsController extends AppController
         }
 
         $this->set(compact('report'));
-        $this->set('priorities', $this->priorityLabels());
+        $this->set('priorities', DailyReport::priorityLabels());
 
         return null;
     }
@@ -269,30 +269,5 @@ class DailyReportsController extends AppController
         $user = $this->Authentication->getIdentity()?->getOriginalData();
 
         return $user;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function statusLabels(): array
-    {
-        return [
-            DailyReport::STATUS_DRAFT => __('Draft'),
-            DailyReport::STATUS_SUBMITTED => __('Submitted'),
-            DailyReport::STATUS_NEEDS_REVISION => __('Needs revision'),
-            DailyReport::STATUS_REVIEWED => __('Reviewed'),
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function priorityLabels(): array
-    {
-        return [
-            DailyReport::PRIORITY_LOW => __('Low'),
-            DailyReport::PRIORITY_NORMAL => __('Normal'),
-            DailyReport::PRIORITY_URGENT => __('Urgent'),
-        ];
     }
 }

@@ -1,0 +1,538 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+msgid "Your comment has been posted."
+msgstr "コメントを投稿しました。"
+
+msgid "The comment could not be saved."
+msgstr "コメントを保存できませんでした。"
+
+msgid "Your comment has been deleted."
+msgstr "コメントを削除しました。"
+
+msgid "The comment could not be deleted."
+msgstr "コメントを削除できませんでした。"
+
+msgid "Your report has been submitted to your mentor."
+msgstr "日報をメンターに提出しました。"
+
+msgid "Your report has been saved as a draft."
+msgstr "日報を下書きとして保存しました。"
+
+msgid "The report could not be saved. Please check the form."
+msgstr "日報を保存できませんでした。入力内容を確認してください。"
+
+msgid "The report has been updated."
+msgstr "日報を更新しました。"
+
+msgid "The report could not be submitted."
+msgstr "日報を提出できませんでした。"
+
+msgid "The report has been marked as reviewed."
+msgstr "日報を確認済みにしました。"
+
+msgid "The report has been sent back for revision."
+msgstr "日報を差し戻しました。"
+
+msgid "The review could not be saved."
+msgstr "レビューを保存できませんでした。"
+
+msgid "The consult has been marked as resolved."
+msgstr "相談を解決済みにしました。"
+
+msgid "The consult could not be updated."
+msgstr "相談を更新できませんでした。"
+
+msgid "The draft has been deleted."
+msgstr "下書きを削除しました。"
+
+msgid "The draft could not be deleted."
+msgstr "下書きを削除できませんでした。"
+
+msgid "Invalid email or password."
+msgstr "メールアドレスまたはパスワードが正しくありません。"
+
+msgid "You have been logged out."
+msgstr "ログアウトしました。"
+
+msgid "The user has been created."
+msgstr "ユーザーを作成しました。"
+
+msgid "The user could not be saved. Please check the form."
+msgstr "ユーザーを保存できませんでした。入力内容を確認してください。"
+
+msgid "The user has been updated."
+msgstr "ユーザーを更新しました。"
+
+msgid "{0} has been activated."
+msgstr "{0} さんを有効にしました。"
+
+msgid "{0} has been deactivated."
+msgstr "{0} さんを無効にしました。"
+
+msgid "The user could not be updated."
+msgstr "ユーザーを更新できませんでした。"
+
+msgid "Draft"
+msgstr "下書き"
+
+msgid "Submitted"
+msgstr "提出済み"
+
+msgid "Needs revision"
+msgstr "要修正"
+
+msgid "Reviewed"
+msgstr "確認済み"
+
+msgid "Low"
+msgstr "低"
+
+msgid "Normal"
+msgstr "中"
+
+msgid "Urgent"
+msgstr "緊急"
+
+msgid "Admin"
+msgstr "管理者"
+
+msgid "Mentor"
+msgstr "メンター"
+
+msgid "Intern"
+msgstr "インターン"
+
+msgid "Please write a comment."
+msgstr "コメントを入力してください。"
+
+msgid "A comment can be at most 2000 characters."
+msgstr "コメントは2000文字以内で入力してください。"
+
+msgid "Please enter a valid date."
+msgstr "正しい日付を入力してください。"
+
+msgid "You cannot write a report for a future date."
+msgstr "未来の日付の日報は作成できません。"
+
+msgid "Please write what you did today (報告)."
+msgstr "今日の作業内容（報告）を入力してください。"
+
+msgid "Please enter a number."
+msgstr "数値を入力してください。"
+
+msgid "Work hours must be between 0 and 24."
+msgstr "作業時間は0〜24の範囲で入力してください。"
+
+msgid "Please choose a valid priority."
+msgstr "正しい優先度を選択してください。"
+
+msgid "Condition must be between 1 and 5."
+msgstr "体調は1〜5で選択してください。"
+
+msgid "You already have a report for this date."
+msgstr "この日付の日報はすでに存在します。"
+
+msgid "Please choose a priority for your consult."
+msgstr "相談の優先度を選択してください。"
+
+msgid "Please enter a name."
+msgstr "名前を入力してください。"
+
+msgid "Please enter a valid email address."
+msgstr "正しいメールアドレスを入力してください。"
+
+msgid "Please enter a password."
+msgstr "パスワードを入力してください。"
+
+msgid "Password must be at least 8 characters."
+msgstr "パスワードは8文字以上で入力してください。"
+
+msgid "Please choose a valid role."
+msgstr "正しい役割を選択してください。"
+
+msgid "This email is already registered."
+msgstr "このメールアドレスはすでに登録されています。"
+
+msgid "Only interns can be assigned a mentor."
+msgstr "メンターを設定できるのはインターンのみです。"
+
+msgid "The selected user is not a mentor."
+msgstr "選択したユーザーはメンターではありません。"
+
+msgid "Please explain what needs to be revised."
+msgstr "修正が必要な点を記入してください。"
+
+msgid "This report has no consult."
+msgstr "この日報には相談がありません。"
+
+msgid "Only submitted reports can be reviewed."
+msgstr "提出済みの日報のみレビューできます。"
+
+msgid "New daily report"
+msgstr "新しい日報"
+
+msgid "Edit daily report"
+msgstr "日報を編集"
+
+msgid "Edit report for {0}"
+msgstr "{0} の日報を編集"
+
+msgid "Daily reports"
+msgstr "日報"
+
+msgid "My daily reports"
+msgstr "自分の日報"
+
+msgid "Write today's report"
+msgstr "今日の日報を書く"
+
+msgid "From"
+msgstr "開始日"
+
+msgid "To"
+msgstr "終了日"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Status"
+msgstr "ステータス"
+
+msgid "All interns"
+msgstr "すべてのインターン"
+
+msgid "Keyword"
+msgstr "キーワード"
+
+msgid "Open consults only"
+msgstr "未解決の相談のみ"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Reset"
+msgstr "リセット"
+
+msgid "Date"
+msgstr "日付"
+
+msgid "Report"
+msgstr "報告"
+
+msgid "Consult"
+msgstr "相談"
+
+msgid "Hours"
+msgstr "時間"
+
+msgid "Resolved"
+msgstr "解決済み"
+
+msgid "Open"
+msgstr "未解決"
+
+msgid "Page {{page}} of {{pages}}, {{count}} reports"
+msgstr "{{pages}}ページ中{{page}}ページ目（全{{count}}件）"
+
+msgid "Daily report"
+msgstr "日報"
+
+msgid "{0} h"
+msgstr "{0} 時間"
+
+msgid "Condition {0}/5"
+msgstr "体調 {0}/5"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Submit to mentor"
+msgstr "メンターに提出"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Delete this draft?"
+msgstr "この下書きを削除しますか？"
+
+msgid "Your mentor asked for changes. Read the comments below, edit the report and submit it again."
+msgstr "メンターから修正依頼がありました。下のコメントを読み、日報を修正して再提出してください。"
+
+msgid "Update"
+msgstr "連絡"
+
+msgid "Mark consult as resolved"
+msgstr "相談を解決済みにする"
+
+msgid "Plan for tomorrow"
+msgstr "明日の予定"
+
+msgid "Submitted {0}"
+msgstr "{0} に提出"
+
+msgid "Reviewed by {0} on {1}"
+msgstr "{0} さんが {1} に確認"
+
+msgid "Mentor review"
+msgstr "メンターレビュー"
+
+msgid "Feedback (required when sending back)"
+msgstr "フィードバック（差し戻し時は必須）"
+
+msgid "Approve"
+msgstr "承認"
+
+msgid "Send back for revision"
+msgstr "差し戻す"
+
+msgid "Comments"
+msgstr "コメント"
+
+msgid "No comments yet."
+msgstr "まだコメントはありません。"
+
+msgid "Delete this comment?"
+msgstr "このコメントを削除しますか？"
+
+msgid "Add a comment"
+msgstr "コメントを追加"
+
+msgid "Post comment"
+msgstr "コメントする"
+
+msgid "Comments open after you submit the report."
+msgstr "日報を提出するとコメントできるようになります。"
+
+msgid "Back to list"
+msgstr "一覧に戻る"
+
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+msgid "Team overview"
+msgstr "チーム概要"
+
+msgid "Submitted today"
+msgstr "本日の提出"
+
+msgid "active interns"
+msgstr "名の有効なインターン"
+
+msgid "Waiting for review"
+msgstr "レビュー待ち"
+
+msgid "Open consults"
+msgstr "未解決の相談"
+
+msgid "Active users"
+msgstr "有効なユーザー"
+
+msgid "{0} admin, {1} mentors, {2} interns"
+msgstr "管理者 {0}名、メンター {1}名、インターン {2}名"
+
+msgid "Mentors"
+msgstr "メンター"
+
+msgid "Interns"
+msgstr "インターン"
+
+msgid "Hello, {0}"
+msgstr "こんにちは、{0} さん"
+
+msgid "Today's report"
+msgstr "今日の日報"
+
+msgid "not written yet"
+msgstr "未作成"
+
+msgid "Open report"
+msgstr "日報を開く"
+
+msgid "Submitted this week"
+msgstr "今週の提出"
+
+msgid "days so far"
+msgstr "日（今日まで）"
+
+msgid "Avg. condition (7 days)"
+msgstr "平均体調（7日間）"
+
+msgid "1 = bad, 5 = great"
+msgstr "1 = 悪い、5 = とても良い"
+
+msgid "Your mentor asked for changes on:"
+msgstr "メンターから修正依頼があった日報："
+
+msgid "Recent reports"
+msgstr "最近の日報"
+
+msgid "No reports yet."
+msgstr "まだ日報はありません。"
+
+msgid "of your interns"
+msgstr "名の担当インターン"
+
+msgid "Waiting for your review"
+msgstr "あなたのレビュー待ち"
+
+msgid "Low condition (3 days)"
+msgstr "体調不良（3日間）"
+
+msgid "score 2 or below"
+msgstr "体調2以下"
+
+msgid "Today"
+msgstr "今日"
+
+msgid "Not submitted yet"
+msgstr "未提出"
+
+msgid "Open consults (相談)"
+msgstr "未解決の相談"
+
+msgid "No open consults."
+msgstr "未解決の相談はありません。"
+
+msgid "All caught up."
+msgstr "すべて確認済みです。"
+
+msgid "Check in with"
+msgstr "声をかけてほしいメンバー"
+
+msgid "condition {0}/5"
+msgstr "体調 {0}/5"
+
+msgid "Home"
+msgstr "ホーム"
+
+msgid "Welcome, {0}"
+msgstr "ようこそ、{0} さん"
+
+msgid "You are logged in as {0}."
+msgstr "{0} としてログインしています。"
+
+msgid "New user"
+msgstr "新規ユーザー"
+
+msgid "Edit user"
+msgstr "ユーザーを編集"
+
+msgid "Edit {0}"
+msgstr "{0} を編集"
+
+msgid "Users"
+msgstr "ユーザー"
+
+msgid "My interns"
+msgstr "担当インターン"
+
+msgid "Search name or email"
+msgstr "名前またはメールで検索"
+
+msgid "All roles"
+msgstr "すべての役割"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Email"
+msgstr "メールアドレス"
+
+msgid "Role"
+msgstr "役割"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Active"
+msgstr "有効"
+
+msgid "Inactive"
+msgstr "無効"
+
+msgid "Deactivate"
+msgstr "無効にする"
+
+msgid "Activate"
+msgstr "有効にする"
+
+msgid "Are you sure you want to change the status of {0}?"
+msgstr "{0} さんの状態を変更しますか？"
+
+msgid "Page {{page}} of {{pages}}, {{count}} users"
+msgstr "{{pages}}ページ中{{page}}ページ目（全{{count}}名）"
+
+msgid "Login"
+msgstr "ログイン"
+
+msgid "Password"
+msgstr "パスワード"
+
+msgid "Demo accounts: admin@example.com, tanaka@example.com (mentor), aung@example.com (intern). Password: password123"
+msgstr "デモアカウント：admin@example.com、tanaka@example.com（メンター）、aung@example.com（インターン）。パスワード：password123"
+
+msgid "Not assigned"
+msgstr "未設定"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "No interns assigned yet."
+msgstr "担当インターンはまだいません。"
+
+msgid "View"
+msgstr "表示"
+
+msgid "Work hours"
+msgstr "作業時間"
+
+msgid "Condition (1 = bad, 5 = great)"
+msgstr "体調（1 = 悪い、5 = とても良い）"
+
+msgid "What did you do today? Results and progress."
+msgstr "今日やったこと、成果や進捗。"
+
+msgid "Anything the team should know (optional)."
+msgstr "チームに伝えたいこと（任意）。"
+
+msgid "A question or blocker you need help with (optional)."
+msgstr "困っていることや質問（任意）。"
+
+msgid "Priority"
+msgstr "優先度"
+
+msgid "(only if you wrote a consult)"
+msgstr "（相談を書いた場合のみ）"
+
+msgid "Save draft"
+msgstr "下書き保存"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Leave the password empty to keep the current one."
+msgstr "パスワードを変更しない場合は空欄のままにしてください。"
+
+msgid "Mentor (interns only)"
+msgstr "メンター（インターンのみ）"
+
+msgid "No mentor"
+msgstr "メンターなし"
+
+msgid "Ho-Ren-So Daily Report"
+msgstr "報連相 日報システム"
+
+msgid "Toggle navigation"
+msgstr "メニューを開閉"
+
+msgid "Logout"
+msgstr "ログアウト"
+
+msgid "Back"
+msgstr "戻る"
