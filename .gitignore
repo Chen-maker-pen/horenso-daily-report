@@ -50,3 +50,6 @@ nbproject/*
 # yarn
 yarn-debug.log
 yarn-error.log
+
+# CakePHP migrations schema dump (generated locally)
+/config/Migrations/schema-dump-*.lock

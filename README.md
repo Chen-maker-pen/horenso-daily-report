@@ -1,58 +1,104 @@
-# CakePHP Application Skeleton
+# Ho-Ren-So Daily Report System (報連相 日報システム)
 
-![Build Status](https://github.com/cakephp/app/actions/workflows/ci.yml/badge.svg?branch=5.x)
-[![Total Downloads](https://img.shields.io/packagist/dt/cakephp/app.svg?style=flat-square)](https://packagist.org/packages/cakephp/app)
-[![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen.svg?style=flat-square)](https://github.com/phpstan/phpstan)
+A CakePHP 5 web app where interns and developers post a daily **Ho-Ren-So** entry
+and mentors review it and comment.
 
-A skeleton for creating applications with [CakePHP](https://cakephp.org) 5.x.
+| Type | Japanese | Meaning |
+| --- | --- | --- |
+| Report | 報告 (Hōkoku) | What I did today, results, progress |
+| Update | 連絡 (Renraku) | Facts the team needs to know |
+| Consult | 相談 (Sōdan) | A problem I need advice on |
 
-The framework source code can be found here: [cakephp/cakephp](https://github.com/cakephp/cakephp).
+Roles: **Admin** (manages users), **Mentor** (reviews their interns' reports),
+**Intern** (writes reports). UI in English and Japanese.
 
-## Installation
+> Status: work in progress, built step by step. See the roadmap below.
 
-1. Download [Composer](https://getcomposer.org/doc/00-intro.md) or update `composer self-update`.
-2. Run `php composer.phar create-project --prefer-dist cakephp/app [app_name]`.
+## Tech stack
 
-If Composer is installed globally, run
+- PHP 8.2+ / CakePHP 5.4
+- MySQL 8 (SQLite works for quick local runs and tests)
+- CakePHP Migrations for schema and seed data
+- PHPUnit, PHPCS (CakePHP coding standard), PHPStan
 
-```bash
-composer create-project --prefer-dist cakephp/app
+## Database
+
+```
+users 1 ──< daily_reports 1 ──< comments
+  │  └─ mentor_id → users (an intern's mentor)
+  └──────────────< comments (author)
 ```
 
-In case you want to use a custom app dir name (e.g. `/myapp/`):
+| Table | Purpose |
+| --- | --- |
+| `users` | All accounts. `role` = admin / mentor / intern, `mentor_id` links an intern to a mentor |
+| `daily_reports` | One row per intern per day (UNIQUE `user_id` + `report_date`). Holds report / update / consult text and a `status` (draft → submitted → reviewed, or needs_revision) |
+| `comments` | Discussion between mentor and intern under a report |
+
+Schema lives in `config/Migrations/`, demo data in `config/Seeds/`.
+
+## Getting started
 
 ```bash
-composer create-project --prefer-dist cakephp/app myapp
+git clone https://github.com/Chen-maker-pen/horenso-daily-report.git
+cd horenso-daily-report
+composer install
+cp config/app_local.example.php config/app_local.php   # if composer did not create it
 ```
 
-You can now either use your machine's webserver to view the default home page, or start
-up the built-in webserver with:
+### Option A: MySQL
+
+```sql
+CREATE DATABASE horenso CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'horenso'@'localhost' IDENTIFIED BY 'secret';
+GRANT ALL ON horenso.* TO 'horenso'@'localhost';
+```
+
+Then set the credentials in `config/app_local.php` (`Datasources.default`).
+
+### Option B: SQLite (no database server needed)
 
 ```bash
-bin/cake server -p 8765
+export DATABASE_URL="sqlite://127.0.0.1/tmp/dev.sqlite"
 ```
 
-Then visit `http://localhost:8765` to see the welcome page.
+### Create tables and demo data
 
-## Demo app
+```bash
+bin/cake migrations migrate
+bin/cake seeds run --yes
+bin/cake server            # http://localhost:8765
+```
 
-Check out the [5.x-demo branch](https://github.com/cakephp/app/tree/5.x-demo), which contains demo migrations and a seeder.
-See the [README](https://github.com/cakephp/app/blob/5.x-demo/README.md) on how to get it running.
+### Demo accounts
 
-## Update
+All demo accounts use the password `password123` (demo data only).
 
-Since this skeleton is a starting point for your application and various files
-would have been modified as per your needs, there isn't a way to provide
-automated upgrades, so you have to do any updates manually.
+| Email | Role | Mentor |
+| --- | --- | --- |
+| admin@example.com | Admin | |
+| tanaka@example.com | Mentor | |
+| suzuki@example.com | Mentor | |
+| aung@example.com | Intern | Tanaka |
+| mya@example.com | Intern | Tanaka |
+| yamada@example.com | Intern | Suzuki |
+| lin@example.com | Intern | Suzuki |
 
-## Configuration
+## Quality checks
 
-Read and edit the environment specific `config/app_local.php` and set up the
-`'Datasources'` and any other configuration relevant for your application.
-Other environment agnostic settings can be changed in `config/app.php`.
+```bash
+vendor/bin/phpunit     # tests
+vendor/bin/phpcs       # CakePHP coding standard
+vendor/bin/phpstan     # static analysis
+```
 
-## Layout
+## Roadmap
 
-The app skeleton uses [Milligram](https://milligram.io/) (v1.3) minimalist CSS
-framework by default. You can, however, replace it with any other library or
-custom styles.
+- [x] 1. Plan: features, roles, database design
+- [x] 2. Project setup: CakePHP 5 app, migrations, seed data
+- [ ] 3. Authentication and role-based authorization
+- [ ] 4. Daily reports CRUD with validation, search and pagination
+- [ ] 5. Mentor review and comments
+- [ ] 6. Dashboard
+- [ ] 7. English / Japanese i18n
+- [ ] 8. Tests, CI, architecture diagram and AI usage notes

@@ -5,6 +5,14 @@
         <exclude-pattern>*/src/Controller/*</exclude-pattern>
     </rule>
 
+    <!-- Migrations and seeds are loaded by file name and have no namespace. -->
+    <rule ref="PSR1.Classes.ClassDeclaration.MissingNamespace">
+        <exclude-pattern>*/config/Migrations/*</exclude-pattern>
+        <exclude-pattern>*/config/Seeds/*</exclude-pattern>
+    </rule>
+
     <file>src/</file>
     <file>tests/</file>
+    <file>config/Migrations/</file>
+    <file>config/Seeds/</file>
 </ruleset>
