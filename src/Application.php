@@ -20,6 +20,8 @@ use App\Middleware\HostHeaderMiddleware;
 use App\Model\Entity\User;
 use App\Model\Table\CommentsTable;
 use App\Model\Table\DailyReportsTable;
+use App\Model\Table\UsersTable;
+use App\Service\DashboardService;
 use App\Service\ReportReviewService;
 use Authentication\AuthenticationService;
 use Authentication\AuthenticationServiceInterface;
@@ -211,6 +213,9 @@ class Application extends BaseApplication implements
         $container->add(ReportReviewService::class)
             ->addArgument(DailyReportsTable::class)
             ->addArgument(CommentsTable::class);
+        $container->add(DashboardService::class)
+            ->addArgument(DailyReportsTable::class)
+            ->addArgument(UsersTable::class);
     }
 
     /**

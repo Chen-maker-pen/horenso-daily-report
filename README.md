@@ -63,6 +63,16 @@ Schema lives in `config/Migrations/`, demo data in `config/Seeds/`.
 - Author, own mentor and admins can comment once the report is submitted. Authors can delete their own comment within 15 minutes.
 - The review logic lives in `src/Service/ReportReviewService.php`: status change and comment are saved in one database transaction, and the service is injected into the controller by CakePHP's DI container.
 
+## Dashboard
+
+The home page (`/`) shows a different dashboard per role, built by `src/Service/DashboardService.php` with custom finders (`waitingReview`, `openConsults`, `forMentor`, `between`):
+
+| Role | Shows |
+| --- | --- |
+| Intern | Today's report status, reports this week, reports sent back, open consults, 7-day average condition, recent reports |
+| Mentor | Which interns submitted today, reports waiting for review, open consults (urgent first), interns with low condition in the last 3 days |
+| Admin | Submitted today vs. active interns, waiting for review, open consults, active users by role, per-mentor workload |
+
 ## Getting started
 
 ```bash
@@ -125,6 +135,6 @@ vendor/bin/phpstan     # static analysis
 - [x] 3. Authentication and role-based authorization
 - [x] 4. Daily reports CRUD with validation, search and pagination
 - [x] 5. Mentor review and comments
-- [ ] 6. Dashboard
+- [x] 6. Dashboard
 - [ ] 7. English / Japanese i18n
 - [ ] 8. Tests, CI, architecture diagram and AI usage notes
