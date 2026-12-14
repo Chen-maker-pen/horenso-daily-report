@@ -55,7 +55,7 @@ $roleBadge = ['admin' => 'danger', 'mentor' => 'primary', 'intern' => 'success']
                 <tr class="<?= $user->active ? '' : 'text-muted' ?>">
                     <td><?= $this->Html->link($user->name, ['action' => 'view', $user->id]) ?></td>
                     <td><?= h($user->email) ?></td>
-                    <td><span class="badge bg-<?= $roleBadge[$user->role] ?? 'secondary' ?>"><?= h(__(ucfirst($user->role))) ?></span></td>
+                    <td><span class="badge bg-<?= $roleBadge[$user->role] ?? 'secondary' ?>"><?= h($user->roleLabel()) ?></span></td>
                     <td><?= $user->mentor ? h($user->mentor->name) : '' ?></td>
                     <td><?= $user->active ? __('Active') : __('Inactive') ?></td>
                     <td class="text-end">

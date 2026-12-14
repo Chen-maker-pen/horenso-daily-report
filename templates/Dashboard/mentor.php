@@ -74,7 +74,7 @@ $priorityColor = ['low' => 'secondary', 'normal' => 'warning text-dark', 'urgent
                 <?= $this->Html->link(
                     '<div class="d-flex justify-content-between"><strong>' . h($report->user->name) . '</strong>'
                         . '<span class="badge bg-' . ($priorityColor[$report->consult_priority] ?? 'secondary') . '">'
-                        . h(__(ucfirst((string)$report->consult_priority))) . '</span></div>'
+                        . h($report->priorityLabel()) . '</span></div>'
                         . '<div class="small">' . h($this->Text->truncate((string)$report->consult_body, 90)) . '</div>',
                     ['controller' => 'DailyReports', 'action' => 'view', $report->id],
                     ['escape' => false, 'class' => 'list-group-item list-group-item-action'],

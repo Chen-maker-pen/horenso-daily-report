@@ -92,6 +92,30 @@ class User extends Entity implements AuthenticationIdentity, AuthorizationIdenti
     }
 
     /**
+     * Translated role names, e.g. for dropdowns.
+     *
+     * @return array<string, string>
+     */
+    public static function roleLabels(): array
+    {
+        return [
+            self::ROLE_ADMIN => __('Admin'),
+            self::ROLE_MENTOR => __('Mentor'),
+            self::ROLE_INTERN => __('Intern'),
+        ];
+    }
+
+    /**
+     * Translated name of this user's role.
+     *
+     * @return string
+     */
+    public function roleLabel(): string
+    {
+        return self::roleLabels()[$this->role] ?? $this->role;
+    }
+
+    /**
      * @return bool
      */
     public function isAdmin(): bool

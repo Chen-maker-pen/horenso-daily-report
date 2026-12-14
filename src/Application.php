@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace App;
 
 use App\Middleware\HostHeaderMiddleware;
+use App\Middleware\LocaleMiddleware;
 use App\Model\Entity\User;
 use App\Model\Table\CommentsTable;
 use App\Model\Table\DailyReportsTable;
@@ -119,6 +120,9 @@ class Application extends BaseApplication implements
             // Who is the user? Reads the session or the login form and
             // stores the identity on the request.
             ->add(new AuthenticationMiddleware($this))
+
+            // Which language? User setting, then session, then browser.
+            ->add(new LocaleMiddleware())
 
             // What may the user do? Every request must be checked by a policy.
             // A visitor who is not logged in is sent to the login page.

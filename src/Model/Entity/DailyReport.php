@@ -77,6 +77,43 @@ class DailyReport extends Entity
     ];
 
     /**
+     * Translated status names.
+     *
+     * @return array<string, string>
+     */
+    public static function statusLabels(): array
+    {
+        return [
+            self::STATUS_DRAFT => __('Draft'),
+            self::STATUS_SUBMITTED => __('Submitted'),
+            self::STATUS_NEEDS_REVISION => __('Needs revision'),
+            self::STATUS_REVIEWED => __('Reviewed'),
+        ];
+    }
+
+    /**
+     * Translated consult priority names.
+     *
+     * @return array<string, string>
+     */
+    public static function priorityLabels(): array
+    {
+        return [
+            self::PRIORITY_LOW => __('Low'),
+            self::PRIORITY_NORMAL => __('Normal'),
+            self::PRIORITY_URGENT => __('Urgent'),
+        ];
+    }
+
+    /**
+     * @return string
+     */
+    public function priorityLabel(): string
+    {
+        return self::priorityLabels()[$this->consult_priority] ?? '';
+    }
+
+    /**
      * The author can still change the report while it is not reviewed.
      *
      * @return bool

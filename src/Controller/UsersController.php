@@ -222,11 +222,7 @@ class UsersController extends AppController
     private function setFormOptions(): void
     {
         $mentors = $this->Users->find('mentors')->find('list')->all();
-        $roles = [
-            User::ROLE_ADMIN => __('Admin'),
-            User::ROLE_MENTOR => __('Mentor'),
-            User::ROLE_INTERN => __('Intern'),
-        ];
+        $roles = User::roleLabels();
         $locales = ['en' => 'English', 'ja' => '日本語'];
 
         $this->set(compact('mentors', 'roles', 'locales'));

@@ -73,6 +73,23 @@ The home page (`/`) shows a different dashboard per role, built by `src/Service/
 | Mentor | Which interns submitted today, reports waiting for review, open consults (urgent first), interns with low condition in the last 3 days |
 | Admin | Submitted today vs. active interns, waiting for review, open consults, active users by role, per-mentor workload |
 
+## English / 日本語
+
+- Every UI text, flash message and validation message goes through `__()`.
+- `src/Middleware/LocaleMiddleware.php` picks the language: the user's saved setting → the session (language chosen on the login page) → the browser's `Accept-Language` → English.
+- The **EN / 日本語** switch in the navbar saves the choice to the session and, when logged in, to `users.locale`.
+- Translations: `resources/locales/default.pot` (template) and `resources/locales/ja/default.po` (Japanese).
+- `TranslationsTest` fails if any message has no Japanese translation or a translation drops a `{0}` placeholder.
+
+Adding a new text:
+
+```bash
+bin/cake i18n extract --paths src,templates --output resources/locales/ --extract-core no --merge no --overwrite --no-location
+# add the Japanese text to tools/ja_translations.py, then:
+python3 tools/ja_translations.py
+bin/cake cache clear _cake_translations_
+```
+
 ## Getting started
 
 ```bash
@@ -136,5 +153,5 @@ vendor/bin/phpstan     # static analysis
 - [x] 4. Daily reports CRUD with validation, search and pagination
 - [x] 5. Mentor review and comments
 - [x] 6. Dashboard
-- [ ] 7. English / Japanese i18n
+- [x] 7. English / Japanese i18n
 - [ ] 8. Tests, CI, architecture diagram and AI usage notes
