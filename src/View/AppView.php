@@ -37,5 +37,18 @@ class AppView extends View
      */
     public function initialize(): void
     {
+        // Make FormHelper output Bootstrap 5 markup.
+        $this->Form->setTemplates([
+            'inputContainer' => '<div class="mb-3 {{type}}{{required}}">{{content}}</div>',
+            'inputContainerError' => '<div class="mb-3 {{type}}{{required}} is-invalid">{{content}}{{error}}</div>',
+            'label' => '<label class="form-label"{{attrs}}>{{text}}</label>',
+            'input' => '<input class="form-control" type="{{type}}" name="{{name}}"{{attrs}}>',
+            'select' => '<select class="form-select" name="{{name}}"{{attrs}}>{{content}}</select>',
+            'textarea' => '<textarea class="form-control" name="{{name}}"{{attrs}}>{{value}}</textarea>',
+            'checkboxContainer' => '<div class="mb-3 form-check">{{content}}</div>',
+            'checkbox' => '<input class="form-check-input" type="checkbox" name="{{name}}" value="{{value}}"{{attrs}}>',
+            'nestingLabel' => '{{hidden}}{{input}}<label class="form-check-label"{{attrs}}>{{text}}</label>',
+            'error' => '<div class="invalid-feedback d-block">{{content}}</div>',
+        ]);
     }
 }

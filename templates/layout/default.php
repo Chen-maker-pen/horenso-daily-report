@@ -1,55 +1,64 @@
 <?php
 /**
- * CakePHP(tm) : Rapid Development Framework (https://cakephp.org)
- * Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
+ * Main layout (Bootstrap 5).
  *
- * Licensed under The MIT License
- * For full copyright and license information, please see the LICENSE.txt
- * Redistributions of files must retain the above copyright notice.
- *
- * @copyright     Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
- * @link          https://cakephp.org CakePHP(tm) Project
- * @since         0.10.0
- * @license       https://opensource.org/licenses/mit-license.php MIT License
  * @var \App\View\AppView $this
  */
-
-$cakeDescription = 'CakePHP: the rapid development php framework';
+/** @var \App\Model\Entity\User|null $me */
+$me = $this->request->getAttribute('identity')?->getOriginalData();
+$appName = __('Ho-Ren-So Daily Report');
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="<?= h($me->locale ?? 'en') ?>">
 <head>
     <?= $this->Html->charset() ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-        <?= $cakeDescription ?>:
-        <?= $this->fetch('title') ?>
-    </title>
+    <title><?= h($appName) ?>: <?= $this->fetch('title') ?></title>
     <?= $this->Html->meta('icon') ?>
-
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake']) ?>
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <?= $this->fetch('meta') ?>
     <?= $this->fetch('css') ?>
-    <?= $this->fetch('script') ?>
 </head>
-<body>
-    <nav class="top-nav">
-        <div class="top-nav-title">
-            <a href="<?= $this->Url->build('/') ?>"><span>Cake</span>PHP</a>
-        </div>
-        <div class="top-nav-links">
-            <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/">Documentation</a>
-            <a target="_blank" rel="noopener" href="https://api.cakephp.org/">API</a>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+        <div class="container">
+            <?= $this->Html->link('報連相 ' . $appName, '/', ['class' => 'navbar-brand']) ?>
+            <?php if ($me) : ?>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><?= $this->Html->link(__('Home'), '/', ['class' => 'nav-link']) ?></li>
+                        <?php if ($me->isAdmin()) : ?>
+                            <li class="nav-item">
+                                <?= $this->Html->link(__('Users'), ['controller' => 'Users', 'action' => 'index'], ['class' => 'nav-link']) ?>
+                            </li>
+                        <?php elseif ($me->isMentor()) : ?>
+                            <li class="nav-item">
+                                <?= $this->Html->link(__('My interns'), ['controller' => 'Users', 'action' => 'index'], ['class' => 'nav-link']) ?>
+                            </li>
+                        <?php endif; ?>
+                    </ul>
+                    <span class="navbar-text me-3">
+                        <?= h($me->name) ?>
+                        <span class="badge bg-secondary"><?= h(__(ucfirst($me->role))) ?></span>
+                    </span>
+                    <?= $this->Form->postLink(
+                        __('Logout'),
+                        ['controller' => 'Users', 'action' => 'logout'],
+                        ['class' => 'btn btn-outline-light btn-sm'],
+                    ) ?>
+                </div>
+            <?php endif; ?>
         </div>
     </nav>
-    <main class="main">
-        <div class="container">
-            <?= $this->Flash->render() ?>
-            <?= $this->fetch('content') ?>
-        </div>
+    <main class="container">
+        <?= $this->Flash->render() ?>
+        <?= $this->fetch('content') ?>
     </main>
-    <footer>
-    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <?= $this->fetch('script') ?>
 </body>
 </html>

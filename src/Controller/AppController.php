@@ -26,6 +26,10 @@ use Cake\Controller\Controller;
  *
  * @link https://book.cakephp.org/5/en/controllers.html#the-app-controller
  */
+/**
+ * @property \Authentication\Controller\Component\AuthenticationComponent $Authentication
+ * @property \Authorization\Controller\Component\AuthorizationComponent $Authorization
+ */
 class AppController extends Controller
 {
     /**
@@ -42,6 +46,15 @@ class AppController extends Controller
         parent::initialize();
 
         $this->loadComponent('Flash');
+
+        // Authentication: who is logged in. Every action requires login
+        // unless the controller calls allowUnauthenticated().
+        $this->loadComponent('Authentication.Authentication');
+
+        // Authorization: every action must call $this->Authorization->authorize()
+        // (or skipAuthorization()), otherwise the request fails. This makes a
+        // forgotten permission check a loud error instead of a silent hole.
+        $this->loadComponent('Authorization.Authorization');
 
         /*
          * Enable the following component for recommended CakePHP form protection settings.
