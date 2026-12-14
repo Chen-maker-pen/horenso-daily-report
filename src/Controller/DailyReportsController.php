@@ -5,8 +5,10 @@ namespace App\Controller;
 
 use App\Model\Entity\DailyReport;
 use App\Model\Entity\User;
+use App\Service\ReportReviewService;
 use Cake\Http\Response;
 use Cake\I18n\Date;
+use DomainException;
 
 /**
  * DailyReports Controller: the Ho-Ren-So (報連相) report itself.
@@ -61,10 +63,11 @@ class DailyReportsController extends AppController
      */
     public function view(?string $id = null): void
     {
-        $report = $this->DailyReports->get($id, contain: ['Users', 'Reviewers']);
+        $report = $this->DailyReports->get($id, contain: ['Users', 'Reviewers', 'Comments.Users']);
         $this->Authorization->authorize($report);
 
-        $this->set(compact('report'));
+        $newComment = $this->fetchTable('Comments')->newEmptyEntity();
+        $this->set(compact('report', 'newComment'));
         $this->set('statuses', $this->statusLabels());
     }
 
@@ -154,6 +157,73 @@ class DailyReportsController extends AppController
             $this->Flash->success(__('Your report has been submitted to your mentor.'));
         } else {
             $this->Flash->error(__('The report could not be submitted.'));
+        }
+
+        return $this->redirect(['action' => 'view', $report->id]);
+    }
+
+    /**
+     * Mentor review: approve, or send back with a comment.
+     *
+     * The ReportReviewService is injected by the DI container
+     * (see Application::services()).
+     *
+     * @param \App\Service\ReportReviewService $reviewService Review service.
+     * @param string|null $id Report id.
+     * @return \Cake\Http\Response|null
+     */
+    public function review(ReportReviewService $reviewService, ?string $id = null): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        $report = $this->DailyReports->get($id, contain: ['Users']);
+        $this->Authorization->authorize($report);
+
+        $decision = (string)$this->request->getData('decision');
+        $comment = (string)$this->request->getData('comment', '');
+
+        try {
+            if ($decision === 'approve') {
+                $ok = $reviewService->approve($report, $this->currentUser(), $comment);
+                $message = __('The report has been marked as reviewed.');
+            } elseif ($decision === 'revise') {
+                $ok = $reviewService->requestRevision($report, $this->currentUser(), $comment);
+                $message = __('The report has been sent back for revision.');
+            } else {
+                $ok = false;
+                $message = '';
+            }
+        } catch (DomainException $e) {
+            $this->Flash->error($e->getMessage());
+
+            return $this->redirect(['action' => 'view', $report->id]);
+        }
+
+        if ($ok) {
+            $this->Flash->success($message);
+        } else {
+            $this->Flash->error(__('The review could not be saved.'));
+        }
+
+        return $this->redirect(['action' => 'view', $report->id]);
+    }
+
+    /**
+     * Mentor marks the consult (相談) as answered.
+     *
+     * @param \App\Service\ReportReviewService $reviewService Review service.
+     * @param string|null $id Report id.
+     * @return \Cake\Http\Response|null
+     */
+    public function resolveConsult(ReportReviewService $reviewService, ?string $id = null): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        $report = $this->DailyReports->get($id, contain: ['Users']);
+        $this->Authorization->authorize($report);
+
+        if ($reviewService->resolveConsult($report)) {
+            $this->Flash->success(__('The consult has been marked as resolved.'));
+        } else {
+            $this->Flash->error(__('The consult could not be updated.'));
         }
 
         return $this->redirect(['action' => 'view', $report->id]);

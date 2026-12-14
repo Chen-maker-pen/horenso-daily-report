@@ -18,7 +18,7 @@ class DailyReportsControllerTest extends TestCase
     /**
      * @var array<string>
      */
-    protected array $fixtures = ['app.Users', 'app.DailyReports'];
+    protected array $fixtures = ['app.Users', 'app.DailyReports', 'app.Comments'];
 
     /**
      * @return void

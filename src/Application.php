@@ -18,6 +18,9 @@ namespace App;
 
 use App\Middleware\HostHeaderMiddleware;
 use App\Model\Entity\User;
+use App\Model\Table\CommentsTable;
+use App\Model\Table\DailyReportsTable;
+use App\Service\ReportReviewService;
 use Authentication\AuthenticationService;
 use Authentication\AuthenticationServiceInterface;
 use Authentication\AuthenticationServiceProviderInterface;
@@ -37,6 +40,7 @@ use Cake\Http\BaseApplication;
 use Cake\Http\Middleware\BodyParserMiddleware;
 use Cake\Http\Middleware\CsrfProtectionMiddleware;
 use Cake\Http\MiddlewareQueue;
+use Cake\ORM\Locator\TableContainer;
 use Cake\ORM\Locator\TableLocator;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
@@ -199,8 +203,14 @@ class Application extends BaseApplication implements
      */
     public function services(ContainerInterface $container): void
     {
-        // Allow your Tables to be dependency injected
-        //$container->delegate(new \Cake\ORM\Locator\TableContainer());
+        // Let the container build Table classes (e.g. DailyReportsTable).
+        $container->delegate(new TableContainer());
+
+        // The review service gets its tables injected; controllers receive
+        // it as an action argument: review(ReportReviewService $service, ...).
+        $container->add(ReportReviewService::class)
+            ->addArgument(DailyReportsTable::class)
+            ->addArgument(CommentsTable::class);
     }
 
     /**

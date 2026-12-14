@@ -17,7 +17,7 @@ class DailyReportPolicyTest extends TestCase
     /**
      * @var array<string>
      */
-    protected array $fixtures = ['app.Users', 'app.DailyReports'];
+    protected array $fixtures = ['app.Users', 'app.DailyReports', 'app.Comments'];
 
     private DailyReportPolicy $policy;
 
@@ -101,6 +101,40 @@ class DailyReportPolicyTest extends TestCase
         $this->assertTrue($this->policy->canDelete($intern, $this->report(1)));
         $this->assertFalse($this->policy->canDelete($intern, $this->report(2)), 'only drafts');
         $this->assertFalse($this->policy->canDelete($this->user(5), $this->report(1)), 'not the owner');
+    }
+
+    /**
+     * @return void
+     */
+    public function testOnlyOwnMentorReviewsSubmittedReports(): void
+    {
+        $this->assertTrue($this->policy->canReview($this->user(2), $this->report(2)));
+        $this->assertFalse($this->policy->canReview($this->user(3), $this->report(2)), 'other mentor');
+        $this->assertFalse($this->policy->canReview($this->user(1), $this->report(2)), 'admin');
+        $this->assertFalse($this->policy->canReview($this->user(4), $this->report(2)), 'author');
+        $this->assertFalse($this->policy->canReview($this->user(2), $this->report(3)), 'already reviewed');
+    }
+
+    /**
+     * @return void
+     */
+    public function testResolveConsultRules(): void
+    {
+        $this->assertTrue($this->policy->canResolveConsult($this->user(2), $this->report(2)));
+        $this->assertFalse($this->policy->canResolveConsult($this->user(4), $this->report(2)), 'author');
+        $this->assertFalse($this->policy->canResolveConsult($this->user(2), $this->report(3)), 'no consult');
+    }
+
+    /**
+     * @return void
+     */
+    public function testCommentRules(): void
+    {
+        $this->assertTrue($this->policy->canComment($this->user(4), $this->report(2)), 'author');
+        $this->assertTrue($this->policy->canComment($this->user(2), $this->report(2)), 'own mentor');
+        $this->assertTrue($this->policy->canComment($this->user(1), $this->report(2)), 'admin');
+        $this->assertFalse($this->policy->canComment($this->user(3), $this->report(2)), 'other mentor');
+        $this->assertFalse($this->policy->canComment($this->user(4), $this->report(1)), 'draft');
     }
 
     /**

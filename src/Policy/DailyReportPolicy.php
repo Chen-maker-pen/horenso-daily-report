@@ -84,6 +84,52 @@ class DailyReportPolicy
     }
 
     /**
+     * Only the intern's own mentor reviews, and only submitted reports.
+     *
+     * @param \Authorization\IdentityInterface $identity Logged-in user.
+     * @param \App\Model\Entity\DailyReport $report Report (with Users loaded).
+     * @return bool
+     */
+    public function canReview(IdentityInterface $identity, DailyReport $report): bool
+    {
+        return $this->isMentorOf($this->me($identity), $report)
+            && $report->status === DailyReport::STATUS_SUBMITTED;
+    }
+
+    /**
+     * The mentor marks an open consult as answered.
+     *
+     * @param \Authorization\IdentityInterface $identity Logged-in user.
+     * @param \App\Model\Entity\DailyReport $report Report (with Users loaded).
+     * @return bool
+     */
+    public function canResolveConsult(IdentityInterface $identity, DailyReport $report): bool
+    {
+        return $this->isMentorOf($this->me($identity), $report)
+            && $report->status !== DailyReport::STATUS_DRAFT
+            && $report->hasConsult()
+            && !$report->consult_resolved;
+    }
+
+    /**
+     * Comments are for the author and their mentor (and admins), once the
+     * report has left draft. A draft has no reader yet.
+     *
+     * @param \Authorization\IdentityInterface $identity Logged-in user.
+     * @param \App\Model\Entity\DailyReport $report Report (with Users loaded).
+     * @return bool
+     */
+    public function canComment(IdentityInterface $identity, DailyReport $report): bool
+    {
+        if ($report->status === DailyReport::STATUS_DRAFT) {
+            return false;
+        }
+        $me = $this->me($identity);
+
+        return $this->isOwner($me, $report) || $this->isMentorOf($me, $report) || $me->isAdmin();
+    }
+
+    /**
      * @param \App\Model\Entity\User $me Logged-in user.
      * @param \App\Model\Entity\DailyReport $report Report.
      * @return bool

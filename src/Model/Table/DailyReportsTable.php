@@ -15,6 +15,7 @@ use Cake\Validation\Validator;
  *
  * @property \Cake\ORM\Association\BelongsTo<\App\Model\Table\UsersTable> $Users
  * @property \Cake\ORM\Association\BelongsTo<\App\Model\Table\UsersTable> $Reviewers
+ * @property \Cake\ORM\Association\HasMany<\App\Model\Table\CommentsTable> $Comments
  * @method \App\Model\Entity\DailyReport newEmptyEntity()
  * @method \App\Model\Entity\DailyReport newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
  * @method \App\Model\Entity\DailyReport get(mixed $primaryKey, array<string, mixed>|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
@@ -50,6 +51,12 @@ class DailyReportsTable extends Table
         $this->belongsTo('Reviewers', [
             'foreignKey' => 'reviewed_by',
             'className' => 'Users',
+        ]);
+        // The discussion under the report, oldest first.
+        $this->hasMany('Comments', [
+            'foreignKey' => 'daily_report_id',
+            'dependent' => true,
+            'sort' => ['Comments.created' => 'ASC', 'Comments.id' => 'ASC'],
         ]);
     }
 
