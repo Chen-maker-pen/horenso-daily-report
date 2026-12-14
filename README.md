@@ -37,6 +37,18 @@ users 1 ──< daily_reports 1 ──< comments
 
 Schema lives in `config/Migrations/`, demo data in `config/Seeds/`.
 
+## Authentication and authorization
+
+- **Login**: `cakephp/authentication` with a Session + Form authenticator. Passwords are bcrypt-hashed in `User::_setPassword()`. Inactive users cannot log in (`UsersTable::findActive()`).
+- **Permissions**: `cakephp/authorization` with one policy class per resource in `src/Policy/`. Every controller action must call `$this->Authorization->authorize()`, so a forgotten check fails loudly.
+- **Mass-assignment protection**: `role`, `mentor_id` and `active` are not mass assignable; only the admin form opens them.
+
+| Action | Admin | Mentor | Intern |
+| --- | --- | --- | --- |
+| Manage users | Yes | No | No |
+| See user list | Everyone | Own interns | No |
+| View a profile | Everyone | Own interns + self | Self |
+
 ## Getting started
 
 ```bash
@@ -96,7 +108,7 @@ vendor/bin/phpstan     # static analysis
 
 - [x] 1. Plan: features, roles, database design
 - [x] 2. Project setup: CakePHP 5 app, migrations, seed data
-- [ ] 3. Authentication and role-based authorization
+- [x] 3. Authentication and role-based authorization
 - [ ] 4. Daily reports CRUD with validation, search and pagination
 - [ ] 5. Mentor review and comments
 - [ ] 6. Dashboard

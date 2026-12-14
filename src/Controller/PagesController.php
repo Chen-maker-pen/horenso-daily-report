@@ -45,6 +45,10 @@ class PagesController extends AppController
      */
     public function display(string ...$path): ?Response
     {
+        // Static pages: any logged-in user may see them, so there is no
+        // policy to check. Login itself is still required.
+        $this->Authorization->skipAuthorization();
+
         if (!$path) {
             return $this->redirect('/');
         }

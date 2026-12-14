@@ -17,6 +17,17 @@ declare(strict_types=1);
 namespace App;
 
 use App\Middleware\HostHeaderMiddleware;
+use App\Model\Entity\User;
+use Authentication\AuthenticationService;
+use Authentication\AuthenticationServiceInterface;
+use Authentication\AuthenticationServiceProviderInterface;
+use Authentication\Middleware\AuthenticationMiddleware;
+use Authorization\AuthorizationService;
+use Authorization\AuthorizationServiceInterface;
+use Authorization\AuthorizationServiceProviderInterface;
+use Authorization\Exception\MissingIdentityException;
+use Authorization\Middleware\AuthorizationMiddleware;
+use Authorization\Policy\OrmResolver;
 use Cake\Core\Configure;
 use Cake\Core\ContainerInterface;
 use Cake\Datasource\FactoryLocator;
@@ -29,6 +40,8 @@ use Cake\Http\MiddlewareQueue;
 use Cake\ORM\Locator\TableLocator;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
+use Cake\Routing\Router;
+use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Application setup class.
@@ -36,7 +49,9 @@ use Cake\Routing\Middleware\RoutingMiddleware;
  * This defines the bootstrapping logic and middleware layers you
  * want to use in your application.
  */
-class Application extends BaseApplication
+class Application extends BaseApplication implements
+    AuthenticationServiceProviderInterface,
+    AuthorizationServiceProviderInterface
 {
     /**
      * Load all the application configuration and bootstrap logic.
@@ -93,9 +108,86 @@ class Application extends BaseApplication
             // https://book.cakephp.org/5/en/security/csrf.html#cross-site-request-forgery-csrf-middleware
             ->add(new CsrfProtectionMiddleware([
                 'httponly' => true,
+            ]))
+
+            // Who is the user? Reads the session or the login form and
+            // stores the identity on the request.
+            ->add(new AuthenticationMiddleware($this))
+
+            // What may the user do? Every request must be checked by a policy.
+            // A visitor who is not logged in is sent to the login page.
+            ->add(new AuthorizationMiddleware($this, [
+                // Our User entity is its own identity object; give it the
+                // authorization service so `$user->can('edit', $x)` works.
+                'identityDecorator' => function (AuthorizationServiceInterface $auth, User $user): User {
+                    return $user->setAuthorization($auth);
+                },
+                'unauthorizedHandler' => [
+                    'className' => 'Authorization.Redirect',
+                    'url' => '/users/login',
+                    'queryParam' => 'redirect',
+                    'exceptions' => [
+                        MissingIdentityException::class,
+                    ],
+                ],
             ]));
 
         return $middlewareQueue;
+    }
+
+    /**
+     * Builds the authentication service: session first, then the login form.
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request Request
+     * @return \Authentication\AuthenticationServiceInterface
+     */
+    public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
+    {
+        $service = new AuthenticationService([
+            'unauthenticatedRedirect' => Router::url('/users/login'),
+            'queryParam' => 'redirect',
+        ]);
+
+        $identifier = [
+            'className' => 'Authentication.Password',
+            'fields' => [
+                'username' => 'email',
+                'password' => 'password',
+            ],
+            // Only users with active = true can log in (UsersTable::findActive()).
+            'resolver' => [
+                'className' => 'Authentication.Orm',
+                'userModel' => 'Users',
+                'finder' => 'active',
+            ],
+        ];
+
+        $service->loadAuthenticator('Authentication.Session', [
+            'identifier' => $identifier,
+        ]);
+        $service->loadAuthenticator('Authentication.Form', [
+            'identifier' => $identifier,
+            'fields' => [
+                'username' => 'email',
+                'password' => 'password',
+            ],
+            'loginUrl' => Router::url('/users/login'),
+        ]);
+
+        return $service;
+    }
+
+    /**
+     * Builds the authorization service. The ORM resolver maps an entity or
+     * table to its policy class, e.g. User => App\Policy\UserPolicy,
+     * UsersTable => App\Policy\UsersTablePolicy.
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request Request
+     * @return \Authorization\AuthorizationServiceInterface
+     */
+    public function getAuthorizationService(ServerRequestInterface $request): AuthorizationServiceInterface
+    {
+        return new AuthorizationService(new OrmResolver());
     }
 
     /**

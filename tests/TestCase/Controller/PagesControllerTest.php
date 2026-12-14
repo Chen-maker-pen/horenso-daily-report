@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 namespace App\Test\TestCase\Controller;
 
+use App\Test\TestCase\Traits\LoginTrait;
 use Cake\Core\Configure;
 use Cake\TestSuite\Constraint\Response\StatusCode;
 use Cake\TestSuite\IntegrationTestTrait;
@@ -27,6 +28,23 @@ use Cake\TestSuite\TestCase;
 class PagesControllerTest extends TestCase
 {
     use IntegrationTestTrait;
+    use LoginTrait;
+
+    /**
+     * @var array<string>
+     */
+    protected array $fixtures = ['app.Users'];
+
+    /**
+     * Pages require login, so every test runs as a logged-in intern.
+     *
+     * @return void
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->loginAs(4);
+    }
 
     /**
      * testDisplay method
@@ -38,8 +56,8 @@ class PagesControllerTest extends TestCase
         Configure::write('debug', true);
         $this->get('/pages/home');
         $this->assertResponseOk();
-        $this->assertResponseContains('CakePHP');
-        $this->assertResponseContains('<html>');
+        $this->assertResponseContains('Welcome, Aung Ko');
+        $this->assertResponseContains('<html lang="en">');
     }
 
     /**

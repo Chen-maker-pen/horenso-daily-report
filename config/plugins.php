@@ -32,5 +32,8 @@ return [
     'Bake' => ['onlyCli' => true, 'optional' => true],
     'Migrations' => ['onlyCli' => true],
 
+    'Authentication' => [],
+    'Authorization' => [],
+
     // Additional plugins here
 ];
